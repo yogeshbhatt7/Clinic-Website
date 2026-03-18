@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dr. Soni's Dental Clinic — Appointment System</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0a1628;--navy2:#0f1f3d;--navy3:#162545;
+  --gold:#c9a84c;--gold2:#e4c06e;--gl:rgba(201,168,76,0.12);--gb:rgba(201,168,76,0.25);
+  --white:#f8f6f1;--muted:#8a95a8;--muted2:#6b7585;
+  --border:rgba(255,255,255,0.07);--surf:rgba(255,255,255,0.04);--surf2:rgba(255,255,255,0.08);
+  --green:#25D366;--green2:rgba(37,211,102,0.12);--greenb:rgba(37,211,102,0.25);
+  --red:#e05252;--amber:#f0a04a;--blue:#4a9fd4;--r:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--navy);color:var(--white);height:100vh;overflow:hidden;}
+.shell{display:flex;height:100vh;}
+.sidebar{width:255px;background:var(--navy2);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;}
+.topbar{padding:14px 26px;border-bottom:1px solid var(--border);background:var(--navy2);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.content{flex:1;overflow-y:auto;padding:22px 26px;}
+.content::-webkit-scrollbar{width:4px;}
+.content::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+/* SIDEBAR */
+.brand{padding:20px 18px 16px;border-bottom:1px solid var(--border);}
+.brand-name{font-family:'Playfair Display',serif;font-size:15px;font-weight:600;line-height:1.25;}
+.brand-sub{font-size:9px;color:var(--gold);letter-spacing:.1em;text-transform:uppercase;margin-top:3px;}
+.brand-pills{margin-top:9px;display:flex;gap:5px;flex-wrap:wrap;}
+.bpill{font-size:9px;padding:2px 7px;border-radius:20px;border:1px solid var(--gb);color:var(--gold);background:var(--gl);}
+.nav{padding:10px 8px;flex:1;overflow-y:auto;}
+.nsec{font-size:9px;color:var(--muted2);text-transform:uppercase;letter-spacing:.1em;padding:10px 10px 5px;}
+.ni{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:9px;cursor:pointer;font-size:12.5px;color:var(--muted);transition:all .18s;margin-bottom:2px;user-select:none;border:1px solid transparent;}
+.ni:hover{background:var(--surf2);color:var(--white);}
+.ni.active{background:var(--gl);color:var(--gold);border-color:var(--gb);}
+.ni-ic{width:16px;text-align:center;font-size:14px;}
+.nbadge{margin-left:auto;background:var(--gold);color:var(--navy);font-size:9px;font-weight:700;padding:1px 6px;border-radius:20px;}
+.nbadge.red{background:var(--red);color:#fff;}
+.nbadge.grn{background:var(--green);color:#000;}
+.sfooter{padding:12px;border-top:1px solid var(--border);}
+.scard{background:var(--surf);border:1px solid var(--border);border-radius:9px;padding:11px 12px;font-size:10px;color:var(--muted);line-height:1.7;}
+.scard-name{font-size:12px;font-weight:600;color:var(--white);margin-bottom:4px;}
+.odot{display:inline-block;width:6px;height:6px;background:var(--green);border-radius:50%;margin-right:4px;box-shadow:0 0 6px var(--green);}
+/* TOPBAR */
+.ptitle{font-family:'Playfair Display',serif;font-size:19px;font-weight:600;}
+.tright{display:flex;align-items:center;gap:9px;}
+.chip{font-size:11px;padding:5px 12px;border-radius:20px;background:var(--surf2);color:var(--muted);border:1px solid var(--border);}
+.btn{padding:7px 16px;border-radius:8px;border:none;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:600;transition:all .18s;}
+.btn-gold{background:var(--gold);color:var(--navy);}
+.btn-gold:hover{background:var(--gold2);transform:translateY(-1px);}
+.btn-ghost{background:var(--surf2);color:var(--white);border:1px solid var(--border);}
+.btn-ghost:hover{color:var(--gold);}
+.btn-sm{padding:5px 12px;font-size:11px;}
+/* PAGES */
+.page{display:none;animation:fadeIn .22s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:translateY(0);}}
+/* STATS */
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:20px;}
+.sc{background:var(--navy2);border:1px solid var(--border);border-radius:var(--r);padding:16px 17px;position:relative;overflow:hidden;}
+.sc::after{content:'';position:absolute;bottom:-10px;right:-10px;width:55px;height:55px;border-radius:50%;opacity:.07;}
+.sc-g::after{background:var(--gold);}
+.sc-gr::after{background:var(--green);}
+.sc-r::after{background:var(--red);}
+.sc-b::after{background:var(--blue);}
+.slabel{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:7px;}
+.snum{font-family:'Playfair Display',serif;font-size:30px;font-weight:700;line-height:1;}
+.snum.g{color:var(--gold);}
+.snum.gr{color:var(--green);}
+.snum.r{color:var(--red);}
+.snum.b{color:var(--blue);}
+.strend{font-size:10px;color:var(--muted);margin-top:5px;}
+/* PANEL */
+.panel{background:var(--navy2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:18px;}
+.ph{padding:13px 17px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.ph-t{font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px;}
+.gbar{width:3px;height:13px;background:var(--gold);border-radius:2px;flex-shrink:0;}
+.ph-a{font-size:11px;color:var(--gold);cursor:pointer;}
+.ph-a:hover{color:var(--gold2);}
+/* TABLE */
+table{width:100%;border-collapse:collapse;}
+th{padding:8px 14px;text-align:left;font-size:9px;font-weight:600;color:var(--muted2);text-transform:uppercase;letter-spacing:.07em;border-bottom:1px solid var(--border);background:rgba(0,0,0,.15);}
+td{padding:10px 14px;font-size:12px;border-bottom:1px solid rgba(255,255,255,.03);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,.02);}
+.ptname{font-weight:500;}
+.ptphone{font-size:10px;color:var(--muted);margin-top:1px;}
+.token{font-size:9px;color:var(--gold);font-weight:600;background:var(--gl);border:1px solid var(--gb);padding:1px 6px;border-radius:4px;margin-top:2px;display:inline-block;}
+.tpill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:10px;font-weight:500;background:rgba(74,159,212,.1);color:var(--blue);border:1px solid rgba(74,159,212,.2);}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:20px;font-size:10px;font-weight:500;}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%;}
+.b-confirmed{background:rgba(37,211,102,.08);color:var(--green);border:1px solid rgba(37,211,102,.15);}
+.b-confirmed::before{background:var(--green);}
+.b-pending{background:rgba(240,160,74,.1);color:var(--amber);border:1px solid rgba(240,160,74,.2);}
+.b-pending::before{background:var(--amber);}
+.b-noshow{background:rgba(224,82,82,.08);color:var(--red);border:1px solid rgba(224,82,82,.15);}
+.b-noshow::before{background:var(--red);}
+.ab{padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:10px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:all .15s;margin-right:3px;}
+.ab:hover{background:var(--surf2);color:var(--white);}
+.ab.wa{border-color:var(--greenb);color:var(--green);}
+.ab.wa:hover{background:var(--green2);}
+.ab.del{border-color:rgba(224,82,82,.25);color:var(--red);}
+.ab.del:hover{background:rgba(224,82,82,.1);}
+/* GRID */
+.g2{display:grid;grid-template-columns:1fr 350px;gap:17px;}
+.g22{display:grid;grid-template-columns:1fr 1fr;gap:17px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:17px;}
+/* WHATSAPP */
+.wapanel{background:var(--navy2);border:1px solid var(--border);border-radius:var(--r);display:flex;flex-direction:column;height:560px;}
+.wahead{padding:11px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px;background:rgba(37,211,102,.04);}
+.waav{width:34px;height:34px;background:linear-gradient(135deg,#128C7E,#25D366);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.waname{font-size:12px;font-weight:600;}
+.wast{font-size:10px;color:var(--green);}
+.wamsgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:7px;background:rgba(0,0,0,.25);}
+.wamsgs::-webkit-scrollbar{width:3px;}
+.wamsgs::-webkit-scrollbar-thumb{background:var(--border);}
+.wdchip{text-align:center;font-size:9px;color:var(--muted);padding:3px 10px;background:var(--surf);border-radius:20px;margin:3px auto;width:fit-content;}
+.msg{max-width:88%;padding:8px 11px;border-radius:11px;font-size:11px;line-height:1.55;animation:pop .22s ease;}
+@keyframes pop{from{opacity:0;transform:scale(.95);}to{opacity:1;transform:scale(1);}}
+.msg-in{background:var(--surf2);align-self:flex-start;border-bottom-left-radius:3px;}
+.msg-out{background:rgba(37,211,102,.14);align-self:flex-end;border-bottom-right-radius:3px;border:1px solid var(--greenb);}
+.mwho{font-size:9px;color:var(--muted);margin-bottom:2px;text-transform:uppercase;}
+.mtime{font-size:9px;color:var(--muted);text-align:right;margin-top:3px;}
+.waqr{padding:7px 10px 0;display:flex;flex-wrap:wrap;gap:5px;}
+.qr{padding:3px 9px;border-radius:20px;border:1px solid var(--gb);background:transparent;color:var(--gold);font-size:10px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:all .15s;}
+.qr:hover{background:var(--gl);}
+.wainrow{padding:9px 11px;border-top:1px solid var(--border);display:flex;gap:7px;align-items:flex-end;}
+.wain{flex:1;background:var(--navy3);border:1px solid var(--border);border-radius:20px;padding:7px 13px;color:var(--white);font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;resize:none;outline:none;line-height:1.4;transition:border-color .2s;}
+.wain:focus{border-color:var(--greenb);}
+.wain::placeholder{color:var(--muted2);}
+.wasend{width:32px;height:32px;background:var(--green);border:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;transition:all .2s;}
+.wasend:hover{background:#20c45a;transform:scale(1.07);}
+/* DOCTORS */
+.docgrid{padding:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:9px;}
+.dcard{padding:13px;border-radius:10px;border:1px solid var(--border);background:var(--surf);transition:all .2s;cursor:pointer;}
+.dcard:hover{border-color:var(--gb);background:var(--gl);}
+.dinit{width:36px;height:36px;border-radius:9px;background:var(--navy3);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--gold);font-family:'Playfair Display',serif;margin-bottom:8px;border:1px solid var(--gb);}
+.dname{font-size:12px;font-weight:600;margin-bottom:2px;}
+.dspec{font-size:10px;color:var(--muted);line-height:1.5;}
+.dqual{font-size:9px;color:var(--gold);margin-top:4px;}
+.dstatus{display:flex;align-items:center;gap:4px;margin-top:7px;font-size:10px;color:var(--green);}
+/* REMINDER */
+.remitem{padding:10px 16px;border-bottom:1px solid rgba(255,255,255,.03);display:flex;align-items:center;gap:9px;}
+.remitem:last-child{border-bottom:none;}
+.remic{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;}
+.ri-g{background:rgba(37,211,102,.1);}
+.ri-a{background:rgba(240,160,74,.1);}
+.ri-r{background:rgba(224,82,82,.1);}
+.remtxt{flex:1;}
+.rempt{font-size:12px;font-weight:500;}
+.remwhen{font-size:10px;color:var(--muted);margin-top:1px;}
+.rtag{font-size:9px;padding:2px 7px;border-radius:20px;}
+.rt-s{background:rgba(37,211,102,.1);color:var(--green);}
+.rt-p{background:rgba(240,160,74,.1);color:var(--amber);}
+.rt-r{background:rgba(224,82,82,.1);color:var(--red);}
+/* ANALYTICS */
+.kpigrid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:18px;}
+.kpi{background:var(--surf);border:1px solid var(--border);border-radius:10px;padding:13px;text-align:center;}
+.kpin{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--gold);}
+.kpil{font-size:10px;color:var(--muted);margin-top:3px;}
+.brow{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+.blbl{font-size:11px;color:var(--muted);width:130px;flex-shrink:0;}
+.btrack{flex:1;background:rgba(255,255,255,.05);border-radius:20px;height:7px;overflow:hidden;}
+.bfill{height:100%;border-radius:20px;transition:width .6s;}
+.bval{font-size:11px;color:var(--white);width:34px;text-align:right;flex-shrink:0;}
+/* SETTINGS */
+.sform{padding:16px;}
+.sgroup{margin-bottom:22px;}
+.sgt{font-size:11px;font-weight:600;color:var(--gold);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--gb);}
+.srow{margin-bottom:12px;}
+.slbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px;display:block;}
+.sinput{width:100%;background:var(--navy3);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--white);font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;outline:none;transition:border-color .2s;}
+.sinput:focus{border-color:var(--gb);}
+.sg2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.trow{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.trow:last-child{border-bottom:none;}
+.tlbl{font-size:12px;}
+.tdesc{font-size:10px;color:var(--muted);margin-top:2px;}
+.toggle{position:relative;width:36px;height:20px;flex-shrink:0;}
+.toggle input{opacity:0;width:0;height:0;}
+.tsl{position:absolute;inset:0;background:var(--surf2);border-radius:20px;cursor:pointer;transition:.2s;}
+.tsl::before{content:'';position:absolute;width:14px;height:14px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.2s;}
+input:checked+.tsl{background:var(--green);}
+input:checked+.tsl::before{transform:translateX(16px);}
+/* SEARCH */
+.srch-row{display:flex;gap:9px;margin-bottom:15px;align-items:center;flex-wrap:wrap;}
+.srch{background:var(--surf);border:1px solid var(--border);border-radius:8px;padding:7px 12px;color:var(--white);font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;outline:none;width:230px;transition:border-color .2s;}
+.srch:focus{border-color:var(--gb);}
+.srch::placeholder{color:var(--muted2);}
+.fchip{padding:5px 11px;border-radius:6px;border:1px solid var(--border);background:var(--surf);color:var(--muted);font-size:11px;cursor:pointer;transition:all .2s;}
+.fchip.on,.fchip:hover{border-color:var(--gb);color:var(--gold);background:var(--gl);}
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;z-index:200;backdrop-filter:blur(6px);}
+.overlay.open{display:flex;}
+.modal{background:var(--navy2);border:1px solid var(--gb);border-radius:17px;width:460px;max-height:90vh;overflow-y:auto;animation:mIn .2s ease;}
+@keyframes mIn{from{opacity:0;transform:scale(.94);}to{opacity:1;transform:scale(1);}}
+.mhead{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--navy2);z-index:1;}
+.mtitle{font-family:'Playfair Display',serif;font-size:16px;font-weight:600;}
+.mclose{width:24px;height:24px;border-radius:6px;background:var(--surf2);border:none;cursor:pointer;color:var(--muted);font-size:14px;display:flex;align-items:center;justify-content:center;}
+.mbody{padding:17px 20px;}
+.mrow{margin-bottom:12px;}
+.mlbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px;display:block;}
+.minput{width:100%;background:var(--navy3);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--white);font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;outline:none;transition:border-color .2s;}
+.minput:focus{border-color:var(--gb);}
+.mg2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.mfoot{padding:12px 20px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;position:sticky;bottom:0;background:var(--navy2);}
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--navy2);border:1px solid var(--gb);border-radius:11px;padding:11px 16px;font-size:12px;display:flex;align-items:center;gap:9px;transform:translateY(55px);opacity:0;transition:all .28s;z-index:300;box-shadow:0 8px 30px rgba(0,0,0,.5);}
+.toast.show{transform:translateY(0);opacity:1;}
+/* EMERGENCY */
+.ebanner{background:rgba(224,82,82,.08);border:1px solid rgba(224,82,82,.2);border-radius:9px;padding:9px 14px;margin-bottom:17px;display:flex;align-items:center;gap:11px;font-size:11.5px;color:var(--red);}
+/* FLOW */
+.flowbody{padding:14px 17px;}
+.fstep{display:flex;gap:11px;margin-bottom:13px;align-items:flex-start;}
+.fstep:last-child{margin-bottom:0;}
+.fnum{width:23px;height:23px;border-radius:50%;background:var(--gl);border:1px solid var(--gb);color:var(--gold);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'Playfair Display',serif;}
+.ftit{font-size:12px;font-weight:600;margin-bottom:2px;}
+.fdesc{font-size:10.5px;color:var(--muted);line-height:1.5;}
+.ftag{display:inline-block;margin-top:3px;padding:1px 7px;border-radius:4px;font-size:9px;background:var(--gl);color:var(--gold);border:1px solid var(--gb);}
+</style>
+</head>
+<body>
+<div class="shell">
+<!-- ══ SIDEBAR ══ -->
+<div class="sidebar">
+  <div class="brand">
+    <div style="font-size:9px;color:var(--green);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;"><span class="odot"></span>WhatsApp Booking Live</div>
+    <div class="brand-name">Dr. Soni's<br>Dental Clinic</div>
+    <div class="brand-sub">Lajpat Nagar · Delhi</div>
+    <div class="brand-pills">
+      <span class="bpill">10K Reviews ★</span>
+      <span class="bpill">100K+ Patients</span>
+      <span class="bpill">45+ Yrs</span>
+    </div>
+  </div>
+  <nav class="nav">
+    <div class="nsec">Main</div>
+    <div class="ni active" id="nav-dashboard"    onclick="goTo('dashboard')"><span class="ni-ic">📊</span>Dashboard</div>
+    <div class="ni"        id="nav-appointments" onclick="goTo('appointments')"><span class="ni-ic">📅</span>Appointments<span class="nbadge" id="appt-badge">8</span></div>
+    <div class="ni"        id="nav-patients"     onclick="goTo('patients')"><span class="ni-ic">👥</span>Patients</div>
+    <div class="nsec">Automation</div>
+    <div class="ni"        id="nav-whatsapp"     onclick="goTo('whatsapp')"><span class="ni-ic">💬</span>WhatsApp Bot<span class="nbadge grn">Live</span></div>
+    <div class="ni"        id="nav-reminders"    onclick="goTo('reminders')"><span class="ni-ic">🔔</span>Reminders<span class="nbadge red">3</span></div>
+    <div class="nsec">Clinic</div>
+    <div class="ni"        id="nav-doctors"      onclick="goTo('doctors')"><span class="ni-ic">🦷</span>Doctors</div>
+    <div class="ni"        id="nav-analytics"    onclick="goTo('analytics')"><span class="ni-ic">📈</span>Analytics</div>
+    <div class="ni"        id="nav-settings"     onclick="goTo('settings')"><span class="ni-ic">⚙️</span>Settings</div>
+  </nav>
+  <div class="sfooter">
+    <div class="scard">
+      <div class="scard-name">📍 Lajpat Nagar 3, Delhi</div>
+      28, Feroze Gandhi Road<br>
+      <span style="color:var(--gold)">+91-9873177700</span><br>
+      Mon–Fri 8:30AM–5PM · Sat till 2:30PM<br>
+      <span style="color:var(--red)">🚨 Emergency: 011-40204475</span><br>
+      <span style="color:var(--green);display:block;margin-top:4px;"><span class="odot"></span>Bot Active</span>
+    </div>
+  </div>
+</div>
+ 
+<!-- ══ MAIN ══ -->
+<div class="main">
+  <div class="topbar">
+    <div class="ptitle" id="page-heading">Dashboard</div>
+    <div class="tright">
+      <span class="chip" id="date-chip"></span>
+      <button class="btn btn-ghost btn-sm" onclick="openModal()">+ New Appointment</button>
+      <button class="btn btn-gold btn-sm" onclick="goTo('whatsapp')">💬 WhatsApp Bot</button>
+    </div>
+  </div>
+  <div class="content">
+ 
+    <!-- ════ DASHBOARD ════ -->
+    <div class="page active" id="page-dashboard">
+      <div class="ebanner">🚨 <strong>Emergency 24x7:</strong> 011-40204475 — Emergency cases are auto-prioritised in the queue</div>
+      <div class="sgrid">
+        <div class="sc sc-g"><div class="slabel">Confirmed Today</div><div class="snum g">14</div><div class="strend">↑ 4 more than yesterday</div></div>
+        <div class="sc sc-gr"><div class="slabel">Via WhatsApp</div><div class="snum gr">91%</div><div class="strend">11 of 14 via bot today</div></div>
+        <div class="sc sc-r"><div class="slabel">No-shows (Month)</div><div class="snum r">3</div><div class="strend">↓ 6 less than last month</div></div>
+        <div class="sc sc-b"><div class="slabel">Pending Confirm</div><div class="snum b">5</div><div class="strend">Awaiting patient reply</div></div>
+      </div>
+      <div class="g2">
+        <div class="panel">
+          <div class="ph"><div class="ph-t"><span class="gbar"></span>Today's Appointments</div><span class="ph-a" onclick="goTo('appointments')">View all →</span></div>
+          <table><thead><tr><th>Patient</th><th>Doctor</th><th>Time</th><th>Status</th><th>Action</th></tr></thead><tbody id="dash-tbody"></tbody></table>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="ph"><div class="ph-t"><span class="gbar"></span>WhatsApp Live</div><span class="ph-a" onclick="goTo('whatsapp')">Open full →</span></div>
+            <div style="padding:12px 14px;">
+              <div style="background:var(--surf);border-radius:9px;padding:11px;margin-bottom:9px;border:1px solid var(--border);">
+                <div style="color:var(--green);font-size:10px;margin-bottom:5px;"><span class="odot"></span>Last message — 2 mins ago</div>
+                <div style="font-size:12px;">"Hi, book appointment for root canal"</div>
+                <div style="font-size:10px;color:var(--muted);margin-top:4px;">+91 98112 XXXXX · Bot replied ✓</div>
+              </div>
+              <div style="display:flex;gap:7px;flex-wrap:wrap;">
+                <button class="qr" onclick="goTo('whatsapp')">📅 Open bot</button>
+                <button class="qr" onclick="openModal()">+ Manual booking</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="ph"><div class="ph-t"><span class="gbar"></span>Reminder Queue</div><span class="ph-a" onclick="goTo('reminders')">Manage →</span></div>
+            <div id="dash-rems"></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="ph"><div class="ph-t"><span class="gbar"></span>Automated WhatsApp Flow</div><span class="ph-a" onclick="goTo('whatsapp')">Customise →</span></div>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);padding:16px 12px;gap:0;">
+          <div style="text-align:center;padding:0 8px;border-right:1px dashed var(--border);"><div style="font-size:20px;margin-bottom:6px;">📱</div><div style="font-size:11px;font-weight:600;margin-bottom:3px;">Patient messages</div><div style="font-size:10px;color:var(--muted);">Sends "Hi" to clinic number</div></div>
+          <div style="text-align:center;padding:0 8px;border-right:1px dashed var(--border);"><div style="font-size:20px;margin-bottom:6px;">🤖</div><div style="font-size:11px;font-weight:600;margin-bottom:3px;">Bot collects info</div><div style="font-size:10px;color:var(--muted);">Name, service, doctor, time</div></div>
+          <div style="text-align:center;padding:0 8px;border-right:1px dashed var(--border);"><div style="font-size:20px;margin-bottom:6px;">✅</div><div style="font-size:11px;font-weight:600;margin-bottom:3px;">Slot confirmed</div><div style="font-size:10px;color:var(--muted);">Token sent, dashboard updated</div></div>
+          <div style="text-align:center;padding:0 8px;border-right:1px dashed var(--border);"><div style="font-size:20px;margin-bottom:6px;">🔔</div><div style="font-size:11px;font-weight:600;margin-bottom:3px;">Auto reminders</div><div style="font-size:10px;color:var(--muted);">24h & 1h before appointment</div></div>
+          <div style="text-align:center;padding:0 8px;"><div style="font-size:20px;margin-bottom:6px;">⭐</div><div style="font-size:11px;font-weight:600;margin-bottom:3px;">Review request</div><div style="font-size:10px;color:var(--muted);">Auto Google review post-visit</div></div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- ════ APPOINTMENTS ════ -->
+    <div class="page" id="page-appointments">
+      <div class="srch-row">
+        <input class="srch" type="text" placeholder="Search patient, doctor, service…" oninput="filterA(this.value)" id="asrch">
+        <span class="fchip on" onclick="setF('all',this)">All</span>
+        <span class="fchip" onclick="setF('confirmed',this)">Confirmed</span>
+        <span class="fchip" onclick="setF('pending',this)">Pending</span>
+        <span class="fchip" onclick="setF('noshow',this)">No-show</span>
+        <button class="btn btn-gold btn-sm" style="margin-left:auto;" onclick="openModal()">+ New Appointment</button>
+        <button class="btn btn-ghost btn-sm" onclick="exportCSV()">⬇ Export CSV</button>
+      </div>
+      <div class="panel">
+        <div class="ph"><div class="ph-t"><span class="gbar"></span>All Appointments — <span id="acnt" style="color:var(--muted);font-weight:400;font-size:12px;">8 total</span></div></div>
+        <table><thead><tr><th>Patient</th><th>Doctor</th><th>Date / Time</th><th>Service</th><th>Status</th><th>Source</th><th>Actions</th></tr></thead><tbody id="a-tbody"></tbody></table>
+      </div>
+    </div>
+ 
+    <!-- ════ PATIENTS ════ -->
+    <div class="page" id="page-patients">
+      <div class="srch-row">
+        <input class="srch" type="text" placeholder="Search patients…" oninput="filterP(this.value)">
+        <button class="btn btn-gold btn-sm" style="margin-left:auto;" onclick="openModal()">+ Register Patient</button>
+      </div>
+      <div class="panel">
+        <div class="ph"><div class="ph-t"><span class="gbar"></span>Patient Database — <span id="pcnt" style="color:var(--muted);font-weight:400;font-size:12px;">8 patients</span></div></div>
+        <table><thead><tr><th>Patient</th><th>Last Visit</th><th>Total Visits</th><th>Last Service</th><th>Doctor</th><th>Actions</th></tr></thead><tbody id="p-tbody"></tbody></table>
+      </div>
+    </div>
+ 
+    <!-- ════ WHATSAPP ════ -->
+    <div class="page" id="page-whatsapp">
+      <div class="g2" style="grid-template-columns:1fr 360px;">
+        <div>
+          <div class="panel" style="margin-bottom:17px;">
+            <div class="ph"><div class="ph-t"><span class="gbar"></span>Bot Configuration & Flow</div><span class="ph-a" onclick="showToast('⚙️','Flow saved!')">Save flow</span></div>
+            <div class="flowbody">
+              <div class="fstep"><div class="fnum">1</div><div><div class="ftit">Patient sends "Hi" to your WhatsApp number</div><div class="fdesc">Bot activates instantly. Responds in Hindi & English.</div><span class="ftag">Auto-triggered 24x7</span></div></div>
+              <div class="fstep"><div class="fnum">2</div><div><div class="ftit">Bot shows service menu</div><div class="fdesc">Patient picks: Root Canal, Implants, Braces, Whitening, Emergency, Pediatric, etc.</div><span class="ftag">Menu-driven</span></div></div>
+              <div class="fstep"><div class="fnum">3</div><div><div class="ftit">Doctor & time slot selection</div><div class="fdesc">Shows available doctors for the chosen service. Patient picks preferred slot.</div><span class="ftag">Real-time availability</span></div></div>
+              <div class="fstep"><div class="fnum">4</div><div><div class="ftit">Confirmation + token sent</div><div class="fdesc">Dashboard updated instantly. Patient gets token number, address, doctor name.</div><span class="ftag">Instant sync</span></div></div>
+              <div class="fstep"><div class="fnum">5</div><div><div class="ftit">Reminders at 24h & 1h before</div><div class="fdesc">Patient can reply CONFIRM / CANCEL / RESCHEDULE anytime.</div><span class="ftag">Zero manual work</span></div></div>
+              <div class="fstep"><div class="fnum">6</div><div><div class="ftit">Post-visit Google review request</div><div class="fdesc">Auto-message 2h after visit asking for a Google review — grows your 10K★ count.</div><span class="ftag">Reputation booster</span></div></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="ph"><div class="ph-t"><span class="gbar"></span>Message Templates</div><span class="ph-a" onclick="showToast('💬','Template saved!')">+ Add</span></div>
+            <div style="padding:13px 16px;display:flex;flex-direction:column;gap:9px;">
+              <div style="background:var(--surf);border-radius:8px;padding:11px 12px;border:1px solid var(--border);"><div style="font-size:9px;color:var(--gold);margin-bottom:5px;text-transform:uppercase;">Booking Confirmation</div><div style="font-size:11px;line-height:1.6;">✅ Appointment confirmed at Dr. Soni's! Token: [TOKEN]. Doctor: [DOCTOR]. Time: [TIME]. Address: 28, Feroze Gandhi Road, Lajpat Nagar 3, Delhi. 🙏</div></div>
+              <div style="background:var(--surf);border-radius:8px;padding:11px 12px;border:1px solid var(--border);"><div style="font-size:9px;color:var(--gold);margin-bottom:5px;text-transform:uppercase;">1-Hour Reminder</div><div style="font-size:11px;line-height:1.6;">🔔 Reminder: Your appointment with [DOCTOR] is in 1 hour at [TIME]. Reply CANCEL if you can't make it.</div></div>
+              <div style="background:var(--surf);border-radius:8px;padding:11px 12px;border:1px solid var(--border);"><div style="font-size:9px;color:var(--gold);margin-bottom:5px;text-transform:uppercase;">Post-Visit Review</div><div style="font-size:11px;line-height:1.6;">⭐ Thank you for visiting Dr. Soni's! Please leave us a Google review: [LINK] — it takes 30 seconds and means a lot to us. 🙏</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="wapanel">
+          <div class="wahead">
+            <div class="waav">🦷</div>
+            <div><div class="waname">Dr. Soni's — WhatsApp Bot</div><div class="wast"><span class="odot"></span>Simulate patient conversation</div></div>
+          </div>
+          <div class="wamsgs" id="wa-msgs"></div>
+          <div class="waqr">
+            <button class="qr" onclick="qSend('Hi, book appointment')">📅 Book</button>
+            <button class="qr" onclick="qSend('Confirm appointment')">✅ Confirm</button>
+            <button class="qr" onclick="qSend('Reschedule please')">🔄 Reschedule</button>
+            <button class="qr" onclick="qSend('Dental emergency')">🚨 Emergency</button>
+            <button class="qr" onclick="qSend('What are your timings?')">🕐 Hours</button>
+            <button class="qr" onclick="qSend('Which doctors available?')">👨‍⚕️ Doctors</button>
+          </div>
+          <div class="wainrow">
+            <textarea class="wain" id="wa-in" placeholder="Type patient message…" rows="1" onkeydown="waKey(event)"></textarea>
+            <button class="wasend" onclick="waSend()">➤</button>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- ════ REMINDERS ════ -->
+    <div class="page" id="page-reminders">
+      <div class="g22">
+        <div class="panel">
+          <div class="ph"><div class="ph-t"><span class="gbar"></span>Today's Queue</div><span class="ph-a" onclick="sendAllRem()">Send all pending</span></div>
+          <div id="rem-full"></div>
+        </div>
+        <div class="panel">
+          <div class="ph"><div class="ph-t"><span class="gbar"></span>Reminder Settings</div></div>
+          <div style="padding:12px 16px;">
+            <div class="trow"><div><div class="tlbl">24-hour reminder</div><div class="tdesc">Sent night before appointment</div></div><label class="toggle"><input type="checkbox" checked><span class="tsl"></span></label></div>
+            <div class="trow"><div><div class="tlbl">1-hour reminder</div><div class="tdesc">Sent 1h before slot time</div></div><label class="toggle"><input type="checkbox" checked><span class="tsl"></span></label></div>
+            <div class="trow"><div><div class="tlbl">No-reply follow-up</div><div class="tdesc">Call if patient doesn't respond</div></div><label class="toggle"><input type="checkbox" checked><span class="tsl"></span></label></div>
+            <div class="trow"><div><div class="tlbl">Post-visit review</div><div class="tdesc">Auto Google review request</div></div><label class="toggle"><input type="checkbox" checked><span class="tsl"></span></label></div>
+            <div class="trow"><div><div class="tlbl">Hindi + English</div><div class="tdesc">Bilingual WhatsApp messages</div></div><label class="toggle"><input type="checkbox" checked><span class="tsl"></span></label></div>
+            <div class="trow"><div><div class="tlbl">Emergency fast-track</div><div class="tdesc">Emergency msgs bypass queue</div></div><label class="toggle"><input type="checkbox" checked><span class="tsl"></span></label></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="ph"><div class="ph-t"><span class="gbar"></span>Reminder History — This Week</div></div>
+        <table><thead><tr><th>Patient</th><th>Type</th><th>Sent At</th><th>Delivery</th><th>Response</th></tr></thead>
+        <tbody>
+          <tr><td><div class="ptname">Priya Sharma</div><div class="ptphone">+91 98112 34567</div></td><td><span class="tpill">24h reminder</span></td><td style="font-size:11px;color:var(--muted)">Sun 16 Mar · 9:00 PM</td><td><span class="badge b-confirmed">Delivered</span></td><td style="font-size:11px;color:var(--green)">✓ Confirmed</td></tr>
+          <tr><td><div class="ptname">Rahul Verma</div><div class="ptphone">+91 97634 56789</div></td><td><span class="tpill">1h reminder</span></td><td style="font-size:11px;color:var(--muted)">Mon 17 Mar · 9:00 AM</td><td><span class="badge b-confirmed">Delivered</span></td><td style="font-size:11px;color:var(--green)">✓ Confirmed</td></tr>
+          <tr><td><div class="ptname">Anita Joshi</div><div class="ptphone">+91 97890 12345</div></td><td><span class="tpill">24h reminder</span></td><td style="font-size:11px;color:var(--muted)">Sun 16 Mar · 9:00 PM</td><td><span class="badge b-confirmed">Delivered</span></td><td style="font-size:11px;color:var(--red)">✗ No reply</td></tr>
+          <tr><td><div class="ptname">Kavita Singh</div><div class="ptphone">+91 95678 12345</div></td><td><span class="tpill">1h reminder</span></td><td style="font-size:11px;color:var(--muted)">Mon 17 Mar · 8:30 AM</td><td><span class="badge b-pending">Pending</span></td><td style="font-size:11px;color:var(--muted)">—</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+ 
+    <!-- ════ DOCTORS ════ -->
+    <div class="page" id="page-doctors">
+      <div class="panel" style="margin-bottom:17px;">
+        <div class="ph"><div class="ph-t"><span class="gbar"></span>Expert Team</div></div>
+        <div class="docgrid">
+          <div class="dcard"><div class="dinit">AK</div><div class="dname">Dr. Anil Kohli</div><div class="dspec">Endodontics · Root Canal</div><div class="dqual">Padma Bhushan · Padma Shri<br>Post Graduate, King George Medical College</div><div class="dstatus"><span class="odot"></span>Available today</div></div>
+          <div class="dcard"><div class="dinit">VG</div><div class="dname">Dr. Vishal Gupta</div><div class="dspec">Orthodontist & Implantologist</div><div class="dqual">MDS · MOrth RCS (London)</div><div class="dstatus"><span class="odot"></span>Available today</div></div>
+          <div class="dcard"><div class="dinit">AD</div><div class="dname">Dr. Amit Dania</div><div class="dspec">Periodontist & Implantologist</div><div class="dqual">BDS, MDS (LKO)</div><div class="dstatus"><span class="odot"></span>Available today</div></div>
+          <div class="dcard"><div class="dinit">MK</div><div class="dname">Dr. Manju Kaushik</div><div class="dspec">Oral Surgeon & Implantologist</div><div class="dqual">BDS, MDS (AHD)</div><div class="dstatus"><span class="odot"></span>Available today</div></div>
+          <div class="dcard"><div class="dinit">SK</div><div class="dname">Dr. Salil Kochar</div><div class="dspec">Prosthodontist & Implantologist</div><div class="dqual">BDS, MDS</div><div class="dstatus"><span class="odot"></span>Available today</div></div>
+          <div class="dcard"><div class="dinit">DN</div><div class="dname">Dr. Divya Nigam</div><div class="dspec">Pedodontist</div><div class="dqual">BDS, MDS</div><div class="dstatus"><span class="odot"></span>Available today</div></div>
+          <div class="dcard"><div class="dinit">MM</div><div class="dname">Dr. Mukul Mudgil</div><div class="dspec">Prosthodontist & Implantologist</div><div class="dqual">BDS, MDS</div><div class="dstatus"><span class="odot"></span>Available today</div></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="ph"><div class="ph-t"><span class="gbar"></span>Today's Schedule by Doctor</div></div>
+        <table><thead><tr><th>Doctor</th><th>Speciality</th><th>Total Slots</th><th>Booked</th><th>Remaining</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td><div class="ptname">Dr. Anil Kohli</div></td><td style="font-size:11px;color:var(--muted)">Endodontics</td><td><span class="tpill">16 slots</span></td><td style="font-size:12px;color:var(--amber)">12</td><td style="font-size:12px;color:var(--green)">4 open</td><td><span class="badge b-confirmed">Available</span></td></tr>
+          <tr><td><div class="ptname">Dr. Vishal Gupta</div></td><td style="font-size:11px;color:var(--muted)">Orthodontics</td><td><span class="tpill">14 slots</span></td><td style="font-size:12px;color:var(--amber)">10</td><td style="font-size:12px;color:var(--green)">4 open</td><td><span class="badge b-confirmed">Available</span></td></tr>
+          <tr><td><div class="ptname">Dr. Amit Dania</div></td><td style="font-size:11px;color:var(--muted)">Periodontics</td><td><span class="tpill">12 slots</span></td><td style="font-size:12px;color:var(--amber)">8</td><td style="font-size:12px;color:var(--green)">4 open</td><td><span class="badge b-confirmed">Available</span></td></tr>
+          <tr><td><div class="ptname">Dr. Manju Kaushik</div></td><td style="font-size:11px;color:var(--muted)">Oral Surgery</td><td><span class="tpill">10 slots</span></td><td style="font-size:12px;color:var(--red)">10</td><td style="font-size:12px;color:var(--red)">0</td><td><span class="badge b-noshow">Full</span></td></tr>
+          <tr><td><div class="ptname">Dr. Divya Nigam</div></td><td style="font-size:11px;color:var(--muted)">Pediatric</td><td><span class="tpill">12 slots</span></td><td style="font-size:12px;color:var(--amber)">7</td><td style="font-size:12px;color:var(--green)">5 open</td><td><span class="badge b-confirmed">Available</span></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+ 
+    <!-- ════ ANALYTICS ════ -->
+    <div class="page" id="page-analytics">
+      <div class="kpigrid">
+        <div class="kpi"><div class="kpin">1,247</div><div class="kpil">Appointments this month</div></div>
+        <div class="kpi"><div class="kpin">91%</div><div class="kpil">WhatsApp booking rate</div></div>
+        <div class="kpi"><div class="kpin">₹8.4L</div><div class="kpil">Revenue estimate (month)</div></div>
+        <div class="kpi"><div class="kpin">2.4%</div><div class="kpil">No-show rate</div></div>
+        <div class="kpi"><div class="kpin">4.8 ★</div><div class="kpil">Avg Google rating</div></div>
+        <div class="kpi"><div class="kpin">97%</div><div class="kpil">Reminder delivery rate</div></div>
+      </div>
+      <div class="g22">
+        <div class="panel">
+          <div class="ph"><div class="ph-t"><span class="gbar"></span>Bookings by Service</div></div>
+          <div style="padding:15px 16px;">
+            <div class="brow"><div class="blbl">Root Canal</div><div class="btrack"><div class="bfill" style="width:82%;background:var(--gold)"></div></div><div class="bval">82%</div></div>
+            <div class="brow"><div class="blbl">Orthodontics</div><div class="btrack"><div class="bfill" style="width:74%;background:var(--green)"></div></div><div class="bval">74%</div></div>
+            <div class="brow"><div class="blbl">Implants</div><div class="btrack"><div class="bfill" style="width:68%;background:var(--blue)"></div></div><div class="bval">68%</div></div>
+            <div class="brow"><div class="blbl">Teeth Whitening</div><div class="btrack"><div class="bfill" style="width:55%;background:var(--amber)"></div></div><div class="bval">55%</div></div>
+            <div class="brow"><div class="blbl">Pediatric</div><div class="btrack"><div class="bfill" style="width:41%;background:var(--blue)"></div></div><div class="bval">41%</div></div>
+            <div class="brow"><div class="blbl">Emergency</div><div class="btrack"><div class="bfill" style="width:22%;background:var(--red)"></div></div><div class="bval">22%</div></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="ph"><div class="ph-t"><span class="gbar"></span>Booking Source</div></div>
+          <div style="padding:15px 16px;">
+            <div class="brow"><div class="blbl">WhatsApp Bot</div><div class="btrack"><div class="bfill" style="width:91%;background:var(--green)"></div></div><div class="bval">91%</div></div>
+            <div class="brow"><div class="blbl">Walk-in</div><div class="btrack"><div class="bfill" style="width:5%;background:var(--gold)"></div></div><div class="bval">5%</div></div>
+            <div class="brow"><div class="blbl">Phone call</div><div class="btrack"><div class="bfill" style="width:4%;background:var(--blue)"></div></div><div class="bval">4%</div></div>
+          </div>
+          <div class="ph" style="border-top:1px solid var(--border);border-bottom:none;"><div class="ph-t"><span class="gbar"></span>Busiest Days</div></div>
+          <div style="padding:13px 16px;">
+            <div class="brow"><div class="blbl">Monday</div><div class="btrack"><div class="bfill" style="width:92%;background:var(--gold)"></div></div><div class="bval">92%</div></div>
+            <div class="brow"><div class="blbl">Wednesday</div><div class="btrack"><div class="bfill" style="width:85%;background:var(--gold)"></div></div><div class="bval">85%</div></div>
+            <div class="brow"><div class="blbl">Saturday</div><div class="btrack"><div class="bfill" style="width:78%;background:var(--amber)"></div></div><div class="bval">78%</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- ════ SETTINGS ════ -->
+    <div class="page" id="page-settings">
+      <div class="g22">
+        <div class="panel">
+          <div class="ph"><div class="ph-t"><span class="gbar"></span>Clinic Information</div><span class="ph-a" onclick="showToast('✅','Settings saved!')">Save changes</span></div>
+          <div class="sform">
+            <div class="sgroup"><div class="sgt">Basic Details</div>
+              <div class="srow"><label class="slbl">Clinic Name</label><input class="sinput" value="Dr. Soni's Dental Clinic"></div>
+              <div class="sg2">
+                <div class="srow"><label class="slbl">Primary Phone</label><input class="sinput" value="+91-9873177700"></div>
+                <div class="srow"><label class="slbl">Emergency Phone</label><input class="sinput" value="011-40204475"></div>
+              </div>
+              <div class="srow"><label class="slbl">Email</label><input class="sinput" value="drsoniappointment@gmail.com"></div>
+              <div class="srow"><label class="slbl">Address</label><input class="sinput" value="28, Feroze Gandhi Road, Lajpat Nagar 3, Delhi 110024"></div>
+            </div>
+            <div class="sgroup"><div class="sgt">Working Hours</div>
+              <div class="sg2">
+                <div class="srow"><label class="slbl">Mon–Fri Opens</label><input class="sinput" value="8:30 AM"></div>
+                <div class="srow"><label class="slbl">Mon–Fri Closes</label><input class="sinput" value="5:00 PM"></div>
+                <div class="srow"><label class="slbl">Saturday Opens</label><input class="sinput" value="8:30 AM"></div>
+                <div class="srow"><label class="slbl">Saturday Closes</label><input class="sinput" value="2:30 PM"></div>
+              </div>
+              <div class="srow"><label class="slbl">Sunday</label><input class="sinput" value="Closed (Emergency only — 011-40204475)"></div>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="ph"><div class="ph-t"><span class="gbar"></span>WhatsApp Bot Settings</div></div>
+          <div class="sform">
+            <div class="sgroup"><div class="sgt">API Connection</div>
+              <div class="srow"><label class="slbl">WhatsApp Business Number</label><input class="sinput" value="+91-9873177700"></div>
+              <div class="srow"><label class="slbl">API Provider</label>
+                <select class="sinput"><option>Interakt (interakt.shop)</option><option>Wati (wati.io)</option><option>AiSensy</option><option>Twilio</option></select>
+              </div>
+              <div class="srow"><label class="slbl">API Key</label><input class="sinput" type="password" placeholder="Paste your API key here"></div>
+              <button class="btn btn-gold" style="width:100%;" onclick="showToast('✅','Connected to WhatsApp API!')">Test Connection</button>
+            </div>
+            <div class="sgroup"><div class="sgt">Bot Behaviour</div>
+              <div class="trow"><div><div class="tlbl">Auto-reply 24x7</div><div class="tdesc">Bot responds even outside clinic hours</div></div><label class="toggle"><input type="checkbox" checked><span class="tsl"></span></label></div>
+              <div class="trow"><div><div class="tlbl">Hindi + English</div><div class="tdesc">Bilingual responses for Delhi patients</div></div><label class="toggle"><input type="checkbox" checked><span class="tsl"></span></label></div>
+              <div class="trow"><div><div class="tlbl">Emergency fast-track</div><div class="tdesc">Emergency messages bypass queue</div></div><label class="toggle"><input type="checkbox" checked><span class="tsl"></span></label></div>
+              <div class="trow"><div><div class="tlbl">Post-visit review request</div><div class="tdesc">Auto Google review request after visit</div></div><label class="toggle"><input type="checkbox" checked><span class="tsl"></span></label></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+  </div>
+</div>
+</div>
+ 
+<!-- MODAL -->
+<div class="overlay" id="modal">
+  <div class="modal">
+    <div class="mhead"><div class="mtitle">New Appointment</div><button class="mclose" onclick="closeModal()">✕</button></div>
+    <div class="mbody">
+      <div class="mrow"><label class="mlbl">Patient Full Name</label><input class="minput" id="f-name" placeholder="e.g. Priya Sharma"></div>
+      <div class="mg2">
+        <div class="mrow"><label class="mlbl">WhatsApp Number</label><input class="minput" id="f-phone" placeholder="+91 98765 43210"></div>
+        <div class="mrow"><label class="mlbl">Date</label><input class="minput" type="date" id="f-date"></div>
+      </div>
+      <div class="mg2">
+        <div class="mrow"><label class="mlbl">Time Slot</label>
+          <select class="minput" id="f-time">
+            <option>8:30 AM</option><option>9:00 AM</option><option>9:30 AM</option><option>10:00 AM</option>
+            <option>10:30 AM</option><option>11:00 AM</option><option>11:30 AM</option><option>12:00 PM</option>
+            <option>2:00 PM</option><option>2:30 PM</option><option>3:00 PM</option><option>3:30 PM</option><option>4:00 PM</option>
+          </select>
+        </div>
+        <div class="mrow"><label class="mlbl">Doctor</label>
+          <select class="minput" id="f-doctor">
+            <option>Dr. Anil Kohli</option><option>Dr. Vishal Gupta</option><option>Dr. Amit Dania</option>
+            <option>Dr. Manju Kaushik</option><option>Dr. Salil Kochar</option><option>Dr. Divya Nigam</option><option>Dr. Mukul Mudgil</option>
+          </select>
+        </div>
+      </div>
+      <div class="mrow"><label class="mlbl">Service</label>
+        <select class="minput" id="f-service">
+          <option>Root Canal Therapy</option><option>Dental Implants</option><option>Dental Crowns & Bridges</option>
+          <option>Orthodontics / Braces</option><option>Invisalign</option><option>Teeth Whitening</option>
+          <option>Veneers</option><option>Oral Surgery</option><option>Periodontal Treatment</option>
+          <option>Pediatric Dentistry</option><option>Cosmetic Dentistry</option><option>Routine Checkup</option>
+          <option>Emergency Dental Care</option><option>Dentures</option>
+        </select>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-gold" onclick="bookAppt()">Book & Send WhatsApp ✓</button>
+    </div>
+  </div>
+</div>
+ 
+<div class="toast" id="toast"><span id="t-ic">📲</span> <span id="t-msg">Done!</span></div>
+ 
+<script>
+// DATA
+const APPTS=[
+  {name:'Priya Sharma',   phone:'+91 98112 34567',doctor:'Dr. Anil Kohli',    time:'9:00 AM', date:'17 Mar 2026',service:'Root Canal Therapy',     status:'confirmed',src:'WhatsApp',token:'D-01'},
+  {name:'Rahul Verma',    phone:'+91 97634 56789',doctor:'Dr. Vishal Gupta',  time:'10:00 AM',date:'17 Mar 2026',service:'Invisalign',              status:'confirmed',src:'WhatsApp',token:'D-02'},
+  {name:'Meena Kapoor',   phone:'+91 93451 23456',doctor:'Dr. Amit Dania',    time:'10:30 AM',date:'17 Mar 2026',service:'Periodontal Treatment',   status:'confirmed',src:'WhatsApp',token:'D-03'},
+  {name:'Arjun Singh',    phone:'+91 99012 34567',doctor:'Dr. Manju Kaushik', time:'11:00 AM',date:'17 Mar 2026',service:'Oral Surgery',            status:'pending',  src:'WhatsApp',token:'D-04'},
+  {name:'Sunita Mehta',   phone:'+91 98765 43210',doctor:'Dr. Salil Kochar',  time:'11:30 AM',date:'17 Mar 2026',service:'Dental Implants',         status:'pending',  src:'WhatsApp',token:'D-05'},
+  {name:'Pooja Rawat',    phone:'+91 95678 54321',doctor:'Dr. Divya Nigam',   time:'12:00 PM',date:'17 Mar 2026',service:'Pediatric Dentistry',     status:'confirmed',src:'Walk-in', token:'D-06'},
+  {name:'Vikram Chauhan', phone:'+91 94561 23456',doctor:'Dr. Anil Kohli',    time:'2:00 PM', date:'17 Mar 2026',service:'Teeth Whitening',         status:'pending',  src:'WhatsApp',token:'D-07'},
+  {name:'Anita Joshi',    phone:'+91 97890 12345',doctor:'Dr. Vishal Gupta',  time:'3:00 PM', date:'17 Mar 2026',service:'Orthodontics / Braces',   status:'noshow',   src:'WhatsApp',token:'D-08'},
+];
+let aF='all',aQ='';
+const PAGES=['dashboard','appointments','patients','whatsapp','reminders','doctors','analytics','settings'];
+const TITLES={dashboard:'Dashboard',appointments:'Appointments',patients:'Patients',whatsapp:'WhatsApp Bot',reminders:'Reminders',doctors:'Doctors & Schedule',analytics:'Analytics',settings:'Settings'};
+ 
+// NAVIGATION
+function goTo(pg){
+  PAGES.forEach(p=>{
+    document.getElementById('page-'+p).classList.remove('active');
+    document.getElementById('nav-'+p).classList.remove('active');
+  });
+  document.getElementById('page-'+pg).classList.add('active');
+  document.getElementById('nav-'+pg).classList.add('active');
+  document.getElementById('page-heading').textContent=TITLES[pg];
+  if(pg==='appointments')renderFullA();
+  if(pg==='patients')renderP();
+  if(pg==='whatsapp')renderMsgs();
+  if(pg==='reminders')renderRemFull();
+}
+ 
+// DASHBOARD TABLE
+function renderDash(){
+  document.getElementById('dash-tbody').innerHTML=APPTS.slice(0,6).map(a=>`
+    <tr><td><div class="ptname">${a.name}</div><div class="ptphone">${a.phone}</div></td>
+    <td style="font-size:11px;color:var(--muted)">${a.doctor}</td>
+    <td><span class="tpill">${a.time}</span></td>
+    <td><span class="badge b-${a.status}">${a.status==='noshow'?'No-show':cap(a.status)}</span></td>
+    <td><button class="ab wa" onclick="remind('${a.name}')">📲</button></td></tr>`).join('');
+}
+function renderDashRems(){
+  const d=[
+    {ic:'✅',cls:'ri-g',pt:'Priya Sharma — 9:00 AM',wh:'24h reminder sent last night',tc:'rt-s',tx:'Sent'},
+    {ic:'✅',cls:'ri-g',pt:'Rahul Verma — 10:00 AM',wh:'1h reminder sent at 9:00 AM',tc:'rt-s',tx:'Sent'},
+    {ic:'🔔',cls:'ri-a',pt:'Anita Mehta — 2:00 PM',wh:'Scheduled for 1:00 PM',tc:'rt-p',tx:'Pending'},
+    {ic:'⚠️',cls:'ri-r',pt:'Kavita Singh — no reply',wh:'2 reminders — no response',tc:'rt-r',tx:'At risk'},
+  ];
+  document.getElementById('dash-rems').innerHTML=d.map(x=>`<div class="remitem"><div class="remic ${x.cls}">${x.ic}</div><div class="remtxt"><div class="rempt">${x.pt}</div><div class="remwhen">${x.wh}</div></div><span class="rtag ${x.tc}">${x.tx}</span></div>`).join('');
+}
+ 
+// FULL APPOINTMENTS
+function renderFullA(){
+  const fl=APPTS.filter(a=>(aF==='all'||a.status===aF)&&(!aQ||a.name.toLowerCase().includes(aQ)||a.doctor.toLowerCase().includes(aQ)||a.service.toLowerCase().includes(aQ)));
+  document.getElementById('acnt').textContent=fl.length+' total';
+  document.getElementById('appt-badge').textContent=APPTS.length;
+  document.getElementById('a-tbody').innerHTML=fl.map((a,i)=>`
+    <tr><td><div class="ptname">${a.name}</div><div class="ptphone">${a.phone}</div><span class="token">${a.token}</span></td>
+    <td style="font-size:11px;color:var(--muted)">${a.doctor}</td>
+    <td><span class="tpill">${a.time}</span><div style="font-size:10px;color:var(--muted);margin-top:3px">${a.date}</div></td>
+    <td style="font-size:11px;color:var(--muted);max-width:120px">${a.service}</td>
+    <td><span class="badge b-${a.status}">${a.status==='noshow'?'No-show':cap(a.status)}</span></td>
+    <td><span style="font-size:10px;color:${a.src==='WhatsApp'?'var(--green)':'var(--muted)'};">${a.src==='WhatsApp'?'💬 ':''} ${a.src}</span></td>
+    <td><button class="ab wa" onclick="remind('${a.name}')">📲 Remind</button>
+        <button class="ab" onclick="confirmA(${APPTS.indexOf(a)})">✓</button>
+        <button class="ab del" onclick="delA(${APPTS.indexOf(a)})">✕</button></td></tr>`).join('');
+}
+function filterA(q){aQ=q.toLowerCase();renderFullA();}
+function setF(f,el){aF=f;document.querySelectorAll('.fchip').forEach(c=>c.classList.remove('on'));el.classList.add('on');renderFullA();}
+function confirmA(i){APPTS[i].status='confirmed';renderFullA();renderDash();showToast('✅','Status updated to confirmed');}
+function delA(i){if(confirm('Remove appointment?')){APPTS.splice(i,1);renderFullA();renderDash();showToast('🗑️','Removed');}}
+function remind(n){showToast('📲','WhatsApp reminder sent to '+n);}
+function exportCSV(){
+  const r=[['Patient','Phone','Doctor','Date','Time','Service','Status','Token'],...APPTS.map(a=>[a.name,a.phone,a.doctor,a.date,a.time,a.service,a.status,a.token])];
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(r.map(x=>x.join(',')).join('\n'));
+  a.download='appointments.csv';a.click();showToast('⬇','CSV exported!');
+}
+ 
+// PATIENTS
+function renderP(q=''){
+  const pts=APPTS.filter(a=>!q||a.name.toLowerCase().includes(q.toLowerCase()));
+  document.getElementById('pcnt').textContent=pts.length+' patients';
+  document.getElementById('p-tbody').innerHTML=pts.map(a=>`
+    <tr><td><div class="ptname">${a.name}</div><div class="ptphone">${a.phone}</div></td>
+    <td style="font-size:11px;color:var(--muted)">${a.date}</td>
+    <td style="font-size:12px">${Math.floor(Math.random()*5)+1} visits</td>
+    <td style="font-size:11px;color:var(--muted)">${a.service}</td>
+    <td style="font-size:11px;color:var(--muted)">${a.doctor}</td>
+    <td><button class="ab wa" onclick="remind('${a.name}')">📲</button><button class="ab" onclick="openModal()">+ Book</button></td></tr>`).join('');
+}
+function filterP(q){renderP(q);}
+ 
+// REMINDERS
+function renderRemFull(){
+  const d=[
+    {ic:'✅',cls:'ri-g',pt:'Priya Sharma — 9:00 AM',wh:'24h reminder sent 9 PM last night',tc:'rt-s',tx:'Sent',btn:false},
+    {ic:'✅',cls:'ri-g',pt:'Rahul Verma — 10:00 AM',wh:'1h reminder sent at 9:00 AM',tc:'rt-s',tx:'Sent',btn:false},
+    {ic:'✅',cls:'ri-g',pt:'Meena Kapoor — 10:30 AM',wh:'Confirmed by patient',tc:'rt-s',tx:'Confirmed',btn:false},
+    {ic:'🔔',cls:'ri-a',pt:'Arjun Singh — 11:00 AM',wh:'Scheduled for 10:00 AM',tc:'rt-p',tx:'Pending',btn:true},
+    {ic:'🔔',cls:'ri-a',pt:'Sunita Mehta — 11:30 AM',wh:'Scheduled for 10:30 AM',tc:'rt-p',tx:'Pending',btn:true},
+    {ic:'🔔',cls:'ri-a',pt:'Vikram Chauhan — 2:00 PM',wh:'Scheduled for 1:00 PM',tc:'rt-p',tx:'Pending',btn:true},
+    {ic:'⚠️',cls:'ri-r',pt:'Anita Joshi — no reply',wh:'2 reminders sent, no response',tc:'rt-r',tx:'At risk',btn:true},
+  ];
+  document.getElementById('rem-full').innerHTML=d.map((x,i)=>`
+    <div class="remitem"><div class="remic ${x.cls}">${x.ic}</div>
+    <div class="remtxt"><div class="rempt">${x.pt}</div><div class="remwhen">${x.wh}</div></div>
+    ${x.btn?`<button class="ab wa" onclick="showToast('📲','Reminder sent!')">📲 Send</button>`:''}
+    <span class="rtag ${x.tc}">${x.tx}</span></div>`).join('');
+}
+function sendAllRem(){showToast('📲','All pending reminders sent via WhatsApp!');}
+ 
+// WHATSAPP
+const SEED=[
+  {d:'in', t:'Hi, I want to book a dental appointment',w:'9:15 AM',who:'Patient'},
+  {d:'out',t:'Namaste! 🙏 Welcome to *Dr. Soni\'s Dental Clinic*\n45+ years · 10K★ reviews · Delhi\'s most trusted smile care.\n\nPlease share your full name.',w:'9:15 AM',who:'Bot'},
+  {d:'in', t:'Rahul Mehta',w:'9:16 AM',who:'Patient'},
+  {d:'out',t:'Thank you Rahul! 😊\n\nChoose a service:\n1️⃣ Root Canal / Endodontics\n2️⃣ Implants & Gum Care\n3️⃣ Braces / Invisalign\n4️⃣ Oral Surgery\n5️⃣ Teeth Whitening / Cosmetic\n6️⃣ Pediatric Dentistry\n7️⃣ Emergency Care',w:'9:16 AM',who:'Bot'},
+  {d:'in', t:'3',w:'9:17 AM',who:'Patient'},
+  {d:'out',t:'For Orthodontics, available today:\n\n👨‍⚕️ *Dr. Vishal Gupta* (MDS, MOrth RCS London)\n\n🕙 10:00 AM ✅\n🕙 11:30 AM ✅\n🕐 2:30 PM ✅\n\nWhich time works for you?',w:'9:17 AM',who:'Bot'},
+  {d:'in', t:'10:00 AM',w:'9:18 AM',who:'Patient'},
+  {d:'out',t:'✅ *Appointment Confirmed!*\n\n👤 Rahul Mehta\n🦷 Orthodontics / Braces\n👨‍⚕️ Dr. Vishal Gupta\n📅 Mon, 17 Mar 2026 · 10:00 AM\n🎫 Token: *D-09*\n\n📍 28, Feroze Gandhi Road, Lajpat Nagar 3, Delhi\n\nA reminder will be sent 1 hour before. Reply *CANCEL* anytime. 🙏',w:'9:18 AM',who:'Bot'},
+];
+const BOTS={
+  'hi, book appointment':'Namaste! 🙏 Welcome to *Dr. Soni\'s Dental Clinic*!\n\nPlease share your full name to get started.',
+  'confirm appointment':'✅ Your appointment is confirmed! Looking forward to seeing you.\n\nFor changes, reply RESCHEDULE or CANCEL.',
+  'reschedule please':'🔄 No problem! Share your preferred new date and time and I\'ll check availability.',
+  'dental emergency':'🚨 *EMERGENCY DENTAL CARE*\n\nPlease call immediately:\n📞 *011-40204475* (24x7)\n📱 *+91-9873177700*\n\n📍 28, Feroze Gandhi Road, Lajpat Nagar 3, Delhi\n\nOur emergency team is available round the clock.',
+  'what are your timings?':'🕐 *Clinic Hours:*\n\n📅 Mon–Fri: 8:30 AM – 5:00 PM\n📅 Saturday: 8:30 AM – 2:30 PM\n❌ Sunday: Closed (Emergency 24x7)\n\n🚨 Emergency: 011-40204475\n\nShall I book an appointment for you?',
+  'which doctors available?':'👨‍⚕️ *Our Expert Team:*\n\n• *Dr. Anil Kohli* — Endodontics (Padma Bhushan)\n• *Dr. Vishal Gupta* — Orthodontics\n• *Dr. Amit Dania* — Periodontics\n• *Dr. Manju Kaushik* — Oral Surgery\n• *Dr. Salil Kochar* — Prosthodontics\n• *Dr. Divya Nigam* — Pediatric Dentistry\n\nReply with a service to book.',
+  'default':'Thank you for your message! 🙏\n\nFor quick help tap the buttons below, or call *+91-9873177700*.',
+};
+let msgList=[...SEED];
+ 
+function renderMsgs(){
+  const c=document.getElementById('wa-msgs');
+  if(!c)return;
+  c.innerHTML='<div class="wdchip">Today · Mon 17 Mar 2026</div>';
+  msgList.forEach(m=>{
+    const d=document.createElement('div');
+    d.className='msg msg-'+m.d;
+    d.innerHTML=`<div class="mwho">${m.who}</div>${m.t.replace(/\n/g,'<br>').replace(/\*(.*?)\*/g,'<strong>$1</strong>')}<div class="mtime">${m.w}</div>`;
+    c.appendChild(d);
+  });
+  c.scrollTop=c.scrollHeight;
+}
+function waSend(){
+  const inp=document.getElementById('wa-in');
+  const txt=inp.value.trim();if(!txt)return;
+  const now=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  msgList.push({d:'in',t:txt,w:now,who:'Patient'});
+  inp.value='';renderMsgs();
+  setTimeout(()=>{
+    const rep=BOTS[txt.toLowerCase()]||BOTS['default'];
+    msgList.push({d:'out',t:rep,w:new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}),who:'Bot'});
+    renderMsgs();
+  },700);
+}
+function qSend(t){document.getElementById('wa-in').value=t;waSend();}
+function waKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();waSend();}}
+ 
+// MODAL
+function openModal(){document.getElementById('modal').classList.add('open');document.getElementById('f-date').value=new Date().toISOString().split('T')[0];}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+function bookAppt(){
+  const name=document.getElementById('f-name').value.trim();
+  if(!name){alert('Please enter patient name');return;}
+  const phone=document.getElementById('f-phone').value.trim();
+  const time=document.getElementById('f-time').value;
+  const doctor=document.getElementById('f-doctor').value;
+  const service=document.getElementById('f-service').value;
+  const token='D-'+String(APPTS.length+1).padStart(2,'0');
+  APPTS.unshift({name,phone:phone||'+91 —',doctor,time,date:'17 Mar 2026',service,status:'pending',src:'Manual',token});
+  renderDash();renderFullA();renderP();
+  closeModal();
+  const now=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  msgList.push({d:'out',t:`✅ *Appointment Booked!*\n\n👤 ${name}\n🦷 ${service}\n👨‍⚕️ ${doctor}\n🕐 ${time}\n🎫 Token: *${token}*\n\n📍 28, Feroze Gandhi Road, Lajpat Nagar 3, Delhi\n\nReply *CONFIRM* or *CANCEL*. 🙏`,w:now,who:'Bot'});
+  showToast('📲','Appointment booked & WhatsApp sent to '+name);
+  document.getElementById('f-name').value='';document.getElementById('f-phone').value='';
+}
+ 
+// HELPERS
+function showToast(ic,msg){
+  document.getElementById('t-ic').textContent=ic;
+  document.getElementById('t-msg').textContent=msg;
+  const t=document.getElementById('toast');
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);
+}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+ 
+// INIT
+document.getElementById('date-chip').textContent=new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+renderDash();
+renderDashRems();
+</script>
+</body>
+</html>
